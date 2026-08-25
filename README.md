@@ -86,6 +86,49 @@ pnpm run test           # = pnpm -r run test
 pnpm run check          # typecheck + test + build
 ```
 
+## 上传到 GitHub
+
+**只上传本仓库目录，绝不把 `deepseek-harness` 一起传。** deepseek-harness 是官方 monorepo，有自己的仓库；本仓库的 npm 形态完全自包含（依赖从 registry 拉 + `patches/` 补丁），不需要任何本地 monorepo checkout。上传前按当前状态选择下面一种方式。
+
+### 进行中（link 形态，本地还在迭代）：直接传即可
+
+此时 `devDependencies` 是指向本地 `../deepseek-harness` 的 `link:` 路径，`pnpm-lock.yaml` 因含机器相关路径已被 `.gitignore` 排除——**这些都不影响上传**：
+
+```sh
+git add -A
+git commit -m "wip: ..."
+git push origin master
+```
+
+> 注意：clone 这个状态的仓库**无法直接 `pnpm install` 构建**（`link:../deepseek-harness` 在别人机器上不存在）。它只是迭代中的备份/分享，不是可安装版本。谁要构建，需要先 `python3 scripts/switch-deps.py npm` 切到 npm 形态。
+
+### 完成态（npm 形态，准备发布）：先切形态再传
+
+上传前执行一次完整切换 + 验证，确保别人 clone 后 `pnpm install` 即可构建：
+
+```sh
+# 1. 切 npm 形态（devDeps 变 npm 版本号；pnpm-workspace.yaml 自动启用 writeBytes patch 段）
+python3 scripts/switch-deps.py npm
+
+# 2. 生成可移植的 pnpm-lock.yaml（npm 形态下 lock 是跨机器可复现的，应提交）
+pnpm install
+
+# 3. 验证 9/9 build + 全部测试通过
+pnpm -r run build
+pnpm -r run test
+
+# 4. 把 pnpm-lock.yaml 从 .gitignore 中移除，纳入版本控制
+#    （编辑 .gitignore 删掉 pnpm-lock.yaml 一行，然后：）
+git add -f pnpm-lock.yaml
+
+# 5. 提交并推送
+git add -A
+git commit -m "release: npm form, portable lockfile"
+git push origin master
+```
+
+之后本地若要继续迭代，切回 link 形态即可：`python3 scripts/switch-deps.py link && pnpm install`（lock 会重新按本机路径生成，无需担心，link 形态下它本来就不提交）。
+
 ## 作为 dsh 插件安装
 
 ```sh
