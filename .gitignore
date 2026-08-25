@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build output
+lib/
+*.tsbuildinfo
+
+# Lockfile: link mode uses machine-relative paths, not portable.
+# Regenerate with `pnpm install` after switching forms.
+pnpm-lock.yaml
+
+# Test / coverage
+coverage/
+.vitest/
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor
+.idea/
+.vscode/
+*.swp

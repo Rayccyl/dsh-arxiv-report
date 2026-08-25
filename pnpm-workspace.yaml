@@ -1,0 +1,8 @@
+packages:
+  - packages/arxiv/*
+  - packages/delivery/*
+  - packages/bundle/*
+allowBuilds:
+  '@deepseek-ai/dsh-subprocess-local': true
+  koffi: true
+  node-pty: true

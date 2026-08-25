@@ -1,0 +1,55 @@
+diff --git a/lib/types/index.d.ts b/lib/types/index.d.ts
+index 14da6bf93737e02ec92fdf21cd745c86146629a2..503727ab6d817957d9e65ee348bd425ff80586f8 100644
+--- a/lib/types/index.d.ts
++++ b/lib/types/index.d.ts
+@@ -9,9 +9,9 @@
+  */
+ import { Context, Service } from '@deepseek-ai/cordis';
+ import type { SandboxExecutionPolicy, SandboxMode } from '@deepseek-ai/dsh-sandbox';
+-import type { FsDirEntry, FsEditOutcome, FsEditRequest, FsInfo, FsPathInfo, FsObservation, FsTarget, FsVersion, FsWriteIntent, FsWriteOutcome } from './types.ts';
++import type { FsBinaryWriteOutcome, FsDirEntry, FsEditOutcome, FsEditRequest, FsInfo, FsPathInfo, FsObservation, FsTarget, FsVersion, FsWriteIntent, FsWriteOutcome } from './types.ts';
+ export { FsError, FsTargetKey, FsVersion, } from './types.ts';
+-export type { FsEditOutcome, FsEditRequest, FsDirEntry, FsErrorCode, FsInfo, FsObservation, FsPathInfo, FsTarget, FsWriteIntent, FsWriteOutcome, } from './types.ts';
++export type { FsBinaryWriteOutcome, FsEditOutcome, FsEditRequest, FsDirEntry, FsErrorCode, FsInfo, FsObservation, FsPathInfo, FsTarget, FsWriteIntent, FsWriteOutcome, } from './types.ts';
+ declare module '@deepseek-ai/cordis' {
+     interface Context {
+         fs: FileSystem;
+@@ -184,6 +184,20 @@ export declare abstract class FileSystem extends Service {
+      * @returns the outcome, including the version the write produced.
+      */
+     abstract writeText(target: FsTarget, content: string, expected?: FsWriteIntent, signal?: AbortSignal, sandboxPolicy?: SandboxExecutionPolicy): Promise<FsWriteOutcome>;
++    /**
++     * Atomically create or replace opaque bytes. `expected` has the same stale
++     * and create-if-absent behavior as {@link writeText}; the outcome deliberately
++     * omits content because binary data has no textual diff basis.
++     * @param target - the resolved target to write.
++     * @param content - the complete byte sequence to publish.
++     * @param expected - the write intent guarding the write; omit for unconditional.
++     * @param signal - aborts before atomic publication takes effect.
++     * @param sandboxPolicy - the per-call mode and workspace root this write
++     *   runs under; a sandboxing backend fences the write by it, the bare backend
++     *   ignores it. Omit to leave the backend its own default.
++     * @returns the operation and version produced by the write.
++     */
++    abstract writeBytes(target: FsTarget, content: Uint8Array, expected?: FsWriteIntent, signal?: AbortSignal, sandboxPolicy?: SandboxExecutionPolicy): Promise<FsBinaryWriteOutcome>;
+     /**
+      * Atomically edit literal text. When supplied, the version guard is checked
+      * before matching so stale content reports `FS_STALE_VERSION`; omission edits
+diff --git a/lib/types/types.d.ts b/lib/types/types.d.ts
+index d25839ba2f89c5beafd0dbf435bc04791a766f80..f3182534dd5bd1a146524699b9d47eb8d295c74c 100644
+--- a/lib/types/types.d.ts
++++ b/lib/types/types.d.ts
+@@ -132,6 +132,13 @@ export interface FsWriteOutcome {
+     /** The file's content AFTER the write, LF-normalized to share `before`'s diff basis. */
+     after: string;
+ }
++/** Outcome of an opaque binary-file write. */
++export interface FsBinaryWriteOutcome {
++    /** Whether the write created a new file or replaced an existing one. */
++    operation: 'create' | 'update';
++    /** Opaque version of the file after the write. */
++    version: FsVersion;
++}
+ /** A literal-replacement edit request. */
+ export interface FsEditRequest {
+     /** Literal non-empty text to replace. Must match exactly (after line-ending normalization). */

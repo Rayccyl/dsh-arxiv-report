@@ -1,0 +1,24 @@
+{
+  "name": "@deepseek-ai/dsh-arxiv-digest-family",
+  "version": "0.1.0-rc.5",
+  "description": "Root workspace manifest for the arXiv digest plugin family (arxiv-digest, -local, -clarification, -scheduler, tools, bundle, and delivery). Build/test/typecheck entry point.",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.7.0",
+  "engines": {
+    "node": "^22.19.0 || >=24.0.0"
+  },
+  "license": "MIT",
+  "scripts": {
+    "build": "pnpm -r run build",
+    "typecheck": "pnpm -r run typecheck",
+    "test": "pnpm -r run test",
+    "check": "pnpm run typecheck && pnpm run test && pnpm run build"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.0",
+    "tsdown": "^0.22.2",
+    "typescript": "^6.0.3",
+    "vitest": "^4.1.8"
+  }
+}

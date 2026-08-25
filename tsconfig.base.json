@@ -1,0 +1,28 @@
+{
+  // Standalone-build base for the arXiv digest plugin family.
+  // NOTE: this is NOT the monorepo tsconfig.base.json. The family was extracted
+  // from deepseek-harness; this base re-declares only the compiler options that
+  // every package needs, with NO vendor/workspace path mappings: all
+  // @deepseek-ai/* platform dependencies resolve from node_modules as regular
+  // installed packages (they are published to npm), and sibling family
+  // packages resolve through pnpm workspace links.
+  "compilerOptions": {
+    "target": "es2024",
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "declaration": true,
+    "skipLibCheck": true,
+    "esModuleInterop": true,
+    "allowImportingTsExtensions": true,
+    "rewriteRelativeImportExtensions": true,
+    "verbatimModuleSyntax": false,
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true,
+    "noImplicitOverride": true,
+    "noFallthroughCasesInSwitch": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "types": ["node"]
+  }
+}

@@ -1,0 +1,28 @@
+# Opt-in arXiv digest capability layer. Apply this after dsh-base so the tools
+# can use its tool, system-prompt, web, filesystem, sandbox-policy, subagent,
+# and workflow services. Deployment limits remain owned by the inserted tool
+# packages and can be replaced by a later profile patch when needed.
+
+- insert:
+    - id: arxiv-digest
+      name: '@deepseek-ai/dsh-arxiv-digest'
+
+    - id: arxiv-digest-local
+      name: '@deepseek-ai/dsh-arxiv-digest-local'
+
+    - id: delivery
+      name: '@deepseek-ai/dsh-delivery'
+
+    - id: tool-arxiv-digest
+      name: '@deepseek-ai/dsh-tool-arxiv-digest'
+
+    - id: tool-arxiv-digest-review
+      name: '@deepseek-ai/dsh-tool-arxiv-digest-review'
+
+    - id: tool-arxiv-digest-delivery
+      name: '@deepseek-ai/dsh-tool-arxiv-digest-delivery'
+
+    - id: arxiv-digest-scheduler
+      name: '@deepseek-ai/dsh-arxiv-digest-scheduler'
+      config:
+        enabled: false
