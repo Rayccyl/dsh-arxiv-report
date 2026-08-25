@@ -79,7 +79,8 @@
     "typescript": "^6.0.3",
     "vitest": "^4.1.8",
     "@deepseek-ai/dsh-agent-loop": "link:../../../../deepseek-harness/packages/core/agent-loop",
-    "@deepseek-ai/schemastery": "link:../../../../deepseek-harness/vendor/schemastery"
+    "@deepseek-ai/schemastery": "link:../../../../deepseek-harness/vendor/schemastery",
+    "js-yaml": "^4.1.0"
   },
   "scripts": {
     "build": "tsc -p tsconfig.json && tsdown",

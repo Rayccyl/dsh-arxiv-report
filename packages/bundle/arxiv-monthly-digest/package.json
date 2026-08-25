@@ -58,7 +58,8 @@
     "tsdown": "^0.22.2",
     "typescript": "^6.0.3",
     "vitest": "^4.1.8",
-    "@deepseek-ai/cordis-plugin-include": "link:../../../../deepseek-harness/vendor/include"
+    "@deepseek-ai/cordis-plugin-include": "link:../../../../deepseek-harness/vendor/include",
+    "js-yaml": "^4.1.0"
   },
   "scripts": {
     "build": "tsc -p tsconfig.json && tsdown",

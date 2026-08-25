@@ -48,6 +48,13 @@ let schedulerCancellation = false
 let schedulerMaintenanceStarted = Promise.withResolvers<undefined>()
 let deliveryCalls = 0
 
+// The scheduler runs the *previous complete UTC week* relative to "now".
+// These were hard-coded to a fixed week (2026-08-10..16) when the suite was
+// written, which breaks once the calendar moves past it. Compute them at
+// runtime so the suite passes on any date.
+const schedulerRange = ArxivDigestScheduler.previousCompleteUtcWeek(new Date())
+const schedulerWeekDirectory = ArxivDigestScheduler.arxivDigestSchedulerWeekDirectory(schedulerRange)
+
 const papers: ArxivPaper[] = [
   {
     arxivId: '2608.00001', version: 2, title: 'Bounded agent workflows', summary: 'A study of bounded agent orchestration.', authors: ['A. Author'],
@@ -346,7 +353,7 @@ async function boot(scheduler?: SchedulerScenario): Promise<Context> {
 async function waitForSchedulerJob(status: 'completed' | 'failed' | 'cancelled'): Promise<ArxivDigestScheduler.ArxivDigestSchedulerJob> {
   if (root === undefined) throw new Error('scheduler fixture workspace was not initialized')
   const deadline = Date.now() + 30_000
-  const path = join(root, 'arxiv-digests', '2026-08-10_2026-08-16', 'scheduler-job.json')
+  const path = join(root, schedulerWeekDirectory, 'scheduler-job.json')
   while (Date.now() < deadline) {
     try {
       const job = ArxivDigestScheduler.parseArxivDigestSchedulerJob(await readFile(path, 'utf8'))
@@ -361,7 +368,7 @@ async function waitForSchedulerJob(status: 'completed' | 'failed' | 'cancelled')
 
 function schedulerRunPath(job: ArxivDigestScheduler.ArxivDigestSchedulerJob): string {
   if (root === undefined || job.runId === undefined) throw new Error('completed scheduler job omitted run id')
-  return join(root, 'arxiv-digests', '2026-08-10_2026-08-16', job.runId)
+  return join(root, schedulerWeekDirectory, job.runId)
 }
 
 function resultText(result: { content: readonly { type: string; text?: string }[] }): string {
@@ -380,11 +387,11 @@ describe('arXiv digest review real Loader composition', () => {
     const manifest = parseArxivDigestManifest(await readFile(join(runPath, 'manifest.json'), 'utf8'))
     await expect(access(join(runPath, 'delivery-receipt.json'))).rejects.toThrow()
     expect(deliveryCalls).toBe(0)
+    expect(job.dateRange).toEqual({ startDate: schedulerRange.startDate, endDate: schedulerRange.endDate })
+    expect(report.split('\n', 1)[0]).toBe(`# arXiv Digest: ${schedulerRange.startDate} to ${schedulerRange.endDate}`)
     expect({
       status: job.status,
-      dateRange: job.dateRange,
       files,
-      reportHeading: report.split('\n', 1)[0],
       evidence: {
         runKind: evidence.run.kind,
         discoveredPapers: evidence.discovery.discoveredPapers,
@@ -401,10 +408,6 @@ describe('arXiv digest review real Loader composition', () => {
       deliveryReceipt: false,
     }).toMatchInlineSnapshot(`
       {
-        "dateRange": {
-          "endDate": "2026-08-16",
-          "startDate": "2026-08-10",
-        },
         "deliveryReceipt": false,
         "evidence": {
           "agentsStarted": 3,
@@ -430,7 +433,6 @@ describe('arXiv digest review real Loader composition', () => {
           "runKind": "initial",
           "status": "completed",
         },
-        "reportHeading": "# arXiv Digest: 2026-08-10 to 2026-08-16",
         "status": "completed",
       }
     `)
@@ -444,7 +446,7 @@ describe('arXiv digest review real Loader composition', () => {
   ] as const)('persists an assembled scheduler failure for %s', async (_label, scenario) => {
     await boot(scenario)
     const job = await waitForSchedulerJob('failed')
-    expect(job).toMatchObject({ status: 'failed', dateRange: { startDate: '2026-08-10', endDate: '2026-08-16' } })
+    expect(job).toMatchObject({ status: 'failed', dateRange: { startDate: schedulerRange.startDate, endDate: schedulerRange.endDate } })
     expect(job.error).toEqual(expect.any(String))
     expect(job.error).not.toBe('')
     expect(deliveryCalls).toBe(0)
@@ -458,7 +460,7 @@ describe('arXiv digest review real Loader composition', () => {
     const job = await waitForSchedulerJob('cancelled')
     expect(job).toMatchObject({
       status: 'cancelled',
-      dateRange: { startDate: '2026-08-10', endDate: '2026-08-16' },
+      dateRange: { startDate: schedulerRange.startDate, endDate: schedulerRange.endDate },
     })
     expect(job.runId).toBeUndefined()
     expect(job.error).toBeUndefined()

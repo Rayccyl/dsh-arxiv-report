@@ -483,9 +483,11 @@ describe('scheduler clarification reconciliation', () => {
     vi.spyOn(process, 'platform', 'get').mockReturnValue('darwin')
     const runDirectory = await writeClarificationRun(result.root)
     const readInbox = vi.spyOn(ClarificationMailAppAdapter.prototype, 'readInbox').mockResolvedValue([])
+    const sentAt = new Date().toISOString()
+    const futureDeadline = new Date(Date.now() + 86_400_000).toISOString()
     const send = vi.spyOn(ClarificationMailAppAdapter.prototype, 'send').mockResolvedValue({
-      sentAt: '2026-08-19T01:00:00.000Z',
-      deadlineAt: '2026-08-21T01:00:00.000Z',
+      sentAt,
+      deadlineAt: futureDeadline,
       subject: 'subject',
       body: 'body',
     })
@@ -497,7 +499,7 @@ describe('scheduler clarification reconciliation', () => {
       messageId: 'message-1',
       from: clarificationConfig.allowedReplySender,
       subject: buildClarificationSubject(sentCase),
-      receivedAt: '2026-08-19T02:00:00.000Z',
+      receivedAt: new Date(Date.now() + 3_600_000).toISOString(),
       text: 'The authors said the repository will be released later.',
     }
     readInbox.mockResolvedValue([message])
